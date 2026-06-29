@@ -327,35 +327,84 @@ ngrok provides a local web interface at **http://localhost:4040** for:
 
 ---
 
-## Troubleshooting
+## Troubleshooting (Windows)
 
 ### Connection Issues
 
 | Problem | Solution |
 |---------|----------|
 | `Failed to reconnect` | Check internet connection; restart ngrok |
-| `Your account is limited` | Free accounts allow 1 tunnel; upgrade or use config file |
+| `Your account is limited` | Free accounts allow 1 tunnel; upgrade or use config |
 | `Authtoken invalid` | Run `ngrok config add-authtoken <TOKEN>` again |
+| `online` but not accessible | Check Windows Firewall settings |
 
 ### Status Offline
 
-```bash
+```powershell
 # Check authtoken is set
 ngrok config check
 
 # Update authtoken
 ngrok config add-authtoken <YOUR_AUTHTOKEN>
+
+# Open config file for editing
+ngrok config edit
 ```
 
 ### Port Already in Use
 
-```bash
-# Find what's using the port
-netstat -ano | findstr :8080   # Windows
-lsof -i :8080                  # macOS/Linux
+```powershell
+# Find what's using the port (PowerShell)
+Get-NetTCPConnection -LocalPort 8080
 
-# Use a different port
+# Alternative using netstat
+netstat -ano | findstr :8080
+
+# Find process name by PID
+tasklist /FI "PID eq <PID>"
+
+# Kill the process if needed
+taskkill /PID <PID> /F
+
+# Or use a different port
 ngrok http 8081
+```
+
+### ngrok Not Recognized
+
+```powershell
+# Method 1: Add to PATH temporarily (PowerShell)
+$env:Path += ";C:\Program Files\ngrok"
+
+# Method 2: Use full path
+C:\Program Files\ngrok\ngrok.exe http 80
+
+# Method 3: Permanent PATH (PowerShell as Admin)
+[Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\Program Files\ngrok", [System.EnvironmentVariableTarget]::Machine)
+```
+
+### Windows Defender / Firewall Blocking
+
+```powershell
+# Check if ngrok is allowed
+Get-WindowsFirewallRule -DisplayName "ngrok" 2>$null
+
+# Allow ngrok through firewall manually
+New-NetFirewallRule -DisplayName "ngrok" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4040
+
+# Or allow all ngrok traffic
+New-NetFirewallRule -DisplayName "ngrok" -Direction Inbound -Action Allow -Program "C:\Program Files\ngrok\ngrok.exe"
+```
+
+### Execution Policy Error
+
+If you see execution policy errors:
+```powershell
+# Bypass for current session (PowerShell as Admin)
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+# Or run without changing policy
+powershell -ExecutionPolicy Bypass -File install-ngrok.ps1
 ```
 
 ### Request Timeout
@@ -395,20 +444,27 @@ ngrok http 8081
 
 ---
 
-## Useful Commands
+## Useful Commands (Windows)
 
-```bash
-ngrok http 80              # HTTP tunnel to port 80
-ngrok tcp 22               # TCP tunnel (e.g., for SSH)
-ngrok tls 443              # TLS tunnel
-ngrok start web api        # Start named tunnels from config
-ngrok start --all          # Start all tunnels in config
-ngrok status               # Check tunnel status
-ngrok tunnels              # List active tunnels
-ngrok config check         # Validate config file
-ngrok update               # Update ngrok
-ngrok version              # Show version
-ngrok help                 # Show help
+Run these in **PowerShell** or **CMD**:
+
+```powershell
+ngrok http 80                    # HTTP tunnel (IIS/Apache on port 80)
+ngrok http 3000                   # HTTP tunnel (Node.js, Python, etc.)
+ngrok http 5000                   # HTTP tunnel (ASP.NET Core, Flask)
+ngrok tcp 3389                    # TCP tunnel (Remote Desktop)
+ngrok tcp 3306                    # TCP tunnel (MySQL)
+ngrok tcp 5432                    # TCP tunnel (PostgreSQL)
+ngrok tls 443                     # TLS tunnel
+ngrok start web                   # Start named tunnel from config
+ngrok start --all                 # Start all tunnels in config
+ngrok status                      # Check tunnel status
+ngrok tunnels                     # List active tunnels
+ngrok config check                # Validate config file
+ngrok config edit                  # Open config in editor
+ngrok update                       # Update ngrok
+ngrok version                      # Show version
+ngrok help                         # Show help
 ```
 
 ---
