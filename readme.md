@@ -16,20 +16,107 @@ ngrok creates secure tunnels to localhost, allowing you to expose local services
 
 ### Windows
 
-**Using Chocolatey:**
+#### Option 1: Package Managers
+
+**Using Chocolatey (recommended):**
 ```powershell
-choco install ngrok
+# Open PowerShell as Administrator
+Set-ExecutionPolicy Bypass -Scope Process -Force
+iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
+choco install ngrok -y
 ```
 
 **Using Scoop:**
 ```powershell
+# Install Scoop first if not installed
+irm get.scoop.sh | iex
 scoop install ngrok
 ```
 
-**Manual:**
-1. Download from [ngrok.com/download](https://ngrok.com/download)
-2. Extract the ZIP file
-3. Add to PATH or run from extraction directory
+**Using Winget (Windows 10/11):**
+```powershell
+winget install ngrok
+```
+
+#### Option 2: Manual Installation
+
+1. Download ngrok from [ngrok.com/download](https://ngrok.com/download)
+2. Extract the ZIP file (right-click > Extract All)
+3. Move `ngrok.exe` to a permanent location:
+   ```powershell
+   # Example: Move to Program Files
+   Move-Item -Path "C:\Users\YourUser\Downloads\ngrok.exe" -Destination "C:\Program Files\ngrok\ngrok.exe"
+   ```
+4. Add to PATH (Method 1 - PowerShell):
+   ```powershell
+   # For current session only
+   $env:Path += ";C:\Program Files\ngrok"
+   
+   # Permanent (System-wide, requires admin):
+   [Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\Program Files\ngrok", [System.EnvironmentVariableTarget]::Machine)
+   
+   # Permanent (User-level):
+   [Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\Program Files\ngrok", [System.EnvironmentVariableTarget]::User)
+   ```
+5. Verify installation:
+   ```powershell
+   ngrok version
+   ```
+
+#### Option 3: Portable (No Install)
+
+1. Download and extract ZIP to any folder
+2. Navigate to folder in CMD or PowerShell:
+   ```cmd
+   cd C:\path\to\ngrok
+   ngrok http 80
+   ```
+
+#### Windows Firewall
+
+When running ngrok for the first time, Windows Firewall may prompt:
+- Click **Allow access** for both private and public networks
+- Or manually create a rule:
+  ```powershell
+  New-NetFirewallRule -DisplayName "ngrok" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 4040
+  ```
+
+#### Windows-Specific Commands
+
+```powershell
+ngrok http 80                    # HTTP tunnel (IIS/Apache)
+ngrok http 3000                   # Node.js / Python / Ruby
+ngrok http 5000                   # ASP.NET Core / Flask
+ngrok tcp 3389                    # Remote Desktop (RDP)
+ngrok tcp 3306                    # MySQL / MariaDB
+ngrok tcp 5432                    # PostgreSQL
+ngrok tcp 27017                   # MongoDB
+ngrok tls 443                     # HTTPS with custom TLS
+ngrok config add-authtoken <TOKEN>   # Save authtoken
+ngrok config check                # Verify configuration
+ngrok update                      # Update ngrok
+```
+
+#### CMD vs PowerShell
+
+Both work with ngrok. Use **PowerShell** for better scripting support:
+```powershell
+# PowerShell - Recommended
+ngrok http 8080 -host-header="localhost:8080"
+
+# CMD
+ngrok http 8080 -host-header="localhost:8080"
+```
+
+#### Common Windows Issues
+
+| Issue | Solution |
+|-------|----------|
+| "ngrok is not recognized" | Add to PATH or use full path to ngrok.exe |
+| Firewall blocked | Allow ngrok through Windows Firewall |
+| Execution policy error | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` |
+| Permission denied | Run PowerShell as Administrator |
+| Downloading blocked | Use browser to download, then extract manually |
 
 ### macOS
 
@@ -70,57 +157,72 @@ sudo mv ngrok /usr/local/bin/
 
 ---
 
-## Quick Setup
+## Prerequisites (Windows)
 
-### 1. Connect Your Account
+- **Windows 10/11** or Windows Server 2016+
+- **Local service** running on your machine (HTTP, TCP, or TLS)
+- **Admin rights** recommended for PATH configuration
+- **An ngrok account** (free at [ngrok.com](https://ngrok.com))
+- **Authtoken** from your ngrok Dashboard > Your Authtoken
 
-Sign up at [ngrok.com](https://ngrok.com) and get your authtoken from the Dashboard > Your Authtoken.
+---
 
-```bash
+## Quick Setup (Windows)
+
+### Step 1: Install ngrok
+
+Choose one installation method from the [Windows Installation](#windows) section above.
+
+### Step 2: Connect Your Account
+
+Open **PowerShell** or **CMD** and run:
+
+```powershell
 ngrok config add-authtoken <YOUR_AUTHTOKEN>
 ```
 
-### 2. Start a Tunnel
+Get your authtoken from [dashboard.ngrok.com](https://dashboard.ngrok.com) > Getting Started > Your Authtoken
 
-**HTTP Tunnel (port 80):**
-```bash
+### Step 3: Start a Tunnel
+
+**In PowerShell or CMD:**
+
+```powershell
+# HTTP tunnel (most common for web development)
 ngrok http 80
-```
 
-**HTTP Tunnel (custom port):**
-```bash
+# Custom port (e.g., for Node.js on port 3000)
 ngrok http 3000
-```
 
-**TCP Tunnel:**
-```bash
-ngrok tcp 5432
-```
+# TCP tunnel (for databases, SSH, RDP)
+ngrok tcp 3389
 
-**TLS Tunnel:**
-```bash
+# TLS tunnel
 ngrok tls 443
 ```
 
-### 3. Access Your Tunnel
+### Step 4: Access Your Tunnel
 
-After starting, ngrok displays:
+ngrok displays forward URLs in the terminal:
+
 ```
 Session Status                online
 Account                       your@email.com
 Forwarding                    https://xxxx-xx-xx.ngrok-free.app -> http://localhost:80
+Forwarding                    http://xxxx-xx-xx.ngrok-free.app -> http://localhost:80
 ```
 
-Open the `Forwarding` URL in your browser.
+- Open the **HTTPS** URL in your browser for secure access
+- Access the **web interface** at **http://localhost:4040** to inspect requests
 
 ---
 
-## Configuration
+## Configuration (Windows)
 
 ### Config File Location
 
-- **Windows:** `%USERPROFILE%\.ngrok2\ngrok.yml`
-- **macOS/Linux:** `~/.ngrok2/ngrok.yml`
+- **Windows:** `C:\Users\<YourUser>\.ngrok2\ngrok.yml`
+- Or type in PowerShell: `ngrok config edit`
 
 ### Basic Configuration Example
 
